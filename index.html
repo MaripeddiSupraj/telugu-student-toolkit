@@ -47,6 +47,37 @@
       </div>
       <ul id="task-list"></ul>
     </section>
+
+    <section class="panel">
+      <h2>4) Word of the Minute</h2>
+      <p>Auto-changes every 60 seconds. Tap Speak to hear pronunciation.</p>
+      <div class="word-box">
+        <h3 id="minute-word">అమ్మ</h3>
+        <p id="minute-meaning">mother</p>
+        <p>Next word in <span id="word-timer">60</span>s</p>
+      </div>
+      <div class="row-actions">
+        <button id="next-word">Next Word</button>
+        <button id="speak-word">Speak</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>5) Quick Quiz (30 seconds)</h2>
+      <p>Fast quiz with live timer and score.</p>
+      <div class="quiz-head">
+        <span>Time: <strong id="quiz-time">30</strong>s</span>
+        <span>Score: <strong id="quiz-score">0</strong></span>
+        <span>Best: <strong id="quiz-best">0</strong></span>
+      </div>
+      <h3 id="quiz-question">Press Start Quiz</h3>
+      <div id="quiz-options" class="quiz-options"></div>
+      <div class="row-actions">
+        <button id="quiz-start">Start Quiz</button>
+        <button id="quiz-restart">Restart</button>
+      </div>
+      <p id="quiz-status"></p>
+    </section>
   </main>
 
   <script src="script.js"></script>

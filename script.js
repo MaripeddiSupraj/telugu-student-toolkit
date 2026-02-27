@@ -10,7 +10,10 @@ const data = [
   { te: "సమయం", en: "time" },
   { te: "ఇల్లు", en: "home" },
   { te: "చదువు", en: "study" },
-  { te: "గణితం", en: "mathematics" }
+  { te: "గణితం", en: "mathematics" },
+  { te: "సూర్యుడు", en: "sun" },
+  { te: "చంద్రుడు", en: "moon" },
+  { te: "పండు", en: "fruit" }
 ];
 
 const vowels = "అ ఆ ఇ ఈ ఉ ఊ ఋ ఎ ఏ ఐ ఒ ఓ ఔ అం అః";
@@ -27,7 +30,23 @@ const taskInput = document.getElementById("task-input");
 const addTaskBtn = document.getElementById("add-task");
 const taskList = document.getElementById("task-list");
 
+const minuteWordEl = document.getElementById("minute-word");
+const minuteMeaningEl = document.getElementById("minute-meaning");
+const wordTimerEl = document.getElementById("word-timer");
+const nextWordBtn = document.getElementById("next-word");
+const speakWordBtn = document.getElementById("speak-word");
+
+const quizTimeEl = document.getElementById("quiz-time");
+const quizScoreEl = document.getElementById("quiz-score");
+const quizBestEl = document.getElementById("quiz-best");
+const quizQuestionEl = document.getElementById("quiz-question");
+const quizOptionsEl = document.getElementById("quiz-options");
+const quizStatusEl = document.getElementById("quiz-status");
+const quizStartBtn = document.getElementById("quiz-start");
+const quizRestartBtn = document.getElementById("quiz-restart");
+
 const taskKey = "teluguToolkitTasks";
+const quizBestKey = "teluguToolkitQuizBest";
 
 vowelsEl.textContent = vowels;
 consonantsEl.textContent = consonants;
@@ -115,5 +134,121 @@ addTaskBtn.addEventListener("click", () => {
   renderTasks();
 });
 
+let minuteWord = data[0];
+let secondsLeft = 60;
+
+function pickWord() {
+  minuteWord = data[Math.floor(Math.random() * data.length)];
+  minuteWordEl.textContent = minuteWord.te;
+  minuteMeaningEl.textContent = minuteWord.en;
+  secondsLeft = 60;
+  wordTimerEl.textContent = String(secondsLeft);
+}
+
+function speakWord() {
+  if (!window.speechSynthesis) return;
+  const ut = new SpeechSynthesisUtterance(minuteWord.te);
+  ut.lang = "te-IN";
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(ut);
+}
+
+setInterval(() => {
+  secondsLeft -= 1;
+  if (secondsLeft <= 0) {
+    pickWord();
+  }
+  wordTimerEl.textContent = String(secondsLeft);
+}, 1000);
+
+nextWordBtn.addEventListener("click", pickWord);
+speakWordBtn.addEventListener("click", speakWord);
+
+let quizTime = 30;
+let quizScore = 0;
+let quizRunning = false;
+let quizTimer = null;
+let currentAnswer = "";
+
+function getBestScore() {
+  return Number(localStorage.getItem(quizBestKey) || 0);
+}
+
+function updateBestScore(score) {
+  const best = getBestScore();
+  if (score > best) {
+    localStorage.setItem(quizBestKey, String(score));
+  }
+  quizBestEl.textContent = String(getBestScore());
+}
+
+function pickQuizQuestion() {
+  const type = Math.random() > 0.5 ? "te-to-en" : "en-to-te";
+  const answerItem = data[Math.floor(Math.random() * data.length)];
+  currentAnswer = type === "te-to-en" ? answerItem.en : answerItem.te;
+
+  quizQuestionEl.textContent = type === "te-to-en"
+    ? `Meaning of: ${answerItem.te}`
+    : `Telugu word for: ${answerItem.en}`;
+
+  const options = [currentAnswer];
+  while (options.length < 4) {
+    const optItem = data[Math.floor(Math.random() * data.length)];
+    const candidate = type === "te-to-en" ? optItem.en : optItem.te;
+    if (!options.includes(candidate)) options.push(candidate);
+  }
+
+  options.sort(() => Math.random() - 0.5);
+  quizOptionsEl.innerHTML = "";
+  options.forEach((option) => {
+    const btn = document.createElement("button");
+    btn.textContent = option;
+    btn.addEventListener("click", () => {
+      if (!quizRunning) return;
+      if (option === currentAnswer) {
+        quizScore += 1;
+        quizStatusEl.textContent = "Correct";
+      } else {
+        quizStatusEl.textContent = "Wrong";
+      }
+      quizScoreEl.textContent = String(quizScore);
+      pickQuizQuestion();
+    });
+    quizOptionsEl.appendChild(btn);
+  });
+}
+
+function stopQuiz() {
+  quizRunning = false;
+  if (quizTimer) clearInterval(quizTimer);
+  quizTimer = null;
+  updateBestScore(quizScore);
+  quizStatusEl.textContent = `Time up. Final Score: ${quizScore}`;
+}
+
+function startQuiz() {
+  quizTime = 30;
+  quizScore = 0;
+  quizRunning = true;
+  quizTimeEl.textContent = String(quizTime);
+  quizScoreEl.textContent = String(quizScore);
+  quizStatusEl.textContent = "Quiz started";
+  pickQuizQuestion();
+
+  if (quizTimer) clearInterval(quizTimer);
+  quizTimer = setInterval(() => {
+    quizTime -= 1;
+    quizTimeEl.textContent = String(quizTime);
+    if (quizTime <= 0) {
+      stopQuiz();
+    }
+  }, 1000);
+}
+
+quizStartBtn.addEventListener("click", startQuiz);
+quizRestartBtn.addEventListener("click", startQuiz);
+
 renderResults();
 renderTasks();
+pickWord();
+quizBestEl.textContent = String(getBestScore());
