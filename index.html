@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telugu Student Toolkit</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <h1>Telugu Student Toolkit</h1>
+      <p>Useful learning tools for Telugu students: vocabulary, script reference, and study planner.</p>
+    </header>
+
+    <section class="panel">
+      <h2>1) Telugu Vocabulary Helper</h2>
+      <p>Search Telugu word or English meaning.</p>
+      <input id="search" type="text" placeholder="Try: అమ్మ or mother" />
+      <div id="results" class="results"></div>
+    </section>
+
+    <section class="panel">
+      <h2>2) Aksharalu + Gunintalu Reference</h2>
+      <div class="ref-grid">
+        <article>
+          <h3>Achchulu (Vowels)</h3>
+          <p id="vowels"></p>
+        </article>
+        <article>
+          <h3>Hallulu (Consonants)</h3>
+          <p id="consonants"></p>
+        </article>
+        <article>
+          <h3>Gunintalu Example (క)</h3>
+          <p id="gunintalu"></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>3) Daily Study Planner</h2>
+      <p>Add short daily tasks and mark done. Saved in your browser.</p>
+      <div class="planner">
+        <input id="task-input" type="text" placeholder="e.g., Learn 5 new Telugu words" />
+        <button id="add-task">Add Task</button>
+      </div>
+      <ul id="task-list"></ul>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
